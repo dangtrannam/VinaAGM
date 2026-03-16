@@ -5,3 +5,6 @@ aiosqlite
 pydantic-settings
 python-dotenv
 httpx
+langgraph
+langchain-core
+langchain_google_genai
