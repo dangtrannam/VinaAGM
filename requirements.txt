@@ -8,3 +8,6 @@ httpx
 langgraph
 langchain-core
 langchain_google_genai
+httpx
+beautifulsoup4
+lxml

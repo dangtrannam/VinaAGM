@@ -1,11 +1,21 @@
 import asyncio
 from backend.agent.graph import agm_graph
-from backend.agent.nodes import plan_node
+from backend.agent.nodes import plan_node, fetch_node
 
 async def main():
-    result = await plan_node({"ticker": "HPG", "year": 2025})
-    print(result["page_url"])  # → some cafef.vn or hsx.vn URL
-    print(result["exchange"])  # → "HSX"
+    plan_result = await plan_node({"ticker": "FPT", "year": 2025})
+    print("plan_node →", plan_result)
+
+    if not plan_result.get("page_url"):
+        print("No URL found — stopping")
+        return
+
+    fetch_result = await fetch_node({
+        "ticker": "FPT", "year": 2025,
+        "page_url": plan_result["page_url"],
+        "fallback_urls": plan_result.get("fallback_urls", []),
+    })
+    print("fetch_node →", fetch_result)
 
 if __name__ == "__main__":
     asyncio.run(main())

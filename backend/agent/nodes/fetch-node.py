@@ -1,0 +1,97 @@
+import httpx
+from pathlib import Path
+from bs4 import BeautifulSoup
+from backend.agent.state import AGMState
+from backend.config import settings
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (compatible; VinaAGM/1.0)"
+}
+
+async def fetch_node(state: AGMState) -> dict:
+    ticker = state["ticker"]
+    year = state["year"]
+    page_url = state.get("page_url")
+    fallbacks = state.get("fallback_urls", [])
+
+    if not page_url:
+        return {"status": "ERROR: No page URL from Plan Node", "pdf_path": None}
+
+    # Try each URL until we find a PDF
+    all_urls = [page_url] + fallbacks
+    for url in all_urls:
+        pdf_path = await _try_fetch_pdf(url, ticker, year)
+        if pdf_path:
+            return {
+                "status": f"PDF cached at {pdf_path}",
+                "pdf_path": str(pdf_path),
+            }
+
+    return {"status": "ERROR: Could not find PDF in any candidate URL", "pdf_path": None}
+
+
+async def _try_fetch_pdf(page_url: str, ticker: str, year: int) -> Path | None:
+    cache_dir = Path(settings.cache_dir)
+    cache_dir.mkdir(exist_ok=True)
+    pdf_cache_path = cache_dir / f"{ticker}_{year}.pdf"
+
+    # Return cached PDF if exists
+    if pdf_cache_path.exists():
+        return pdf_cache_path
+
+    async with httpx.AsyncClient(headers=HEADERS, follow_redirects=True, timeout=30) as client:
+        # If URL is already a direct PDF link
+        if page_url.lower().endswith(".pdf"):
+            return await _download_pdf(client, page_url, pdf_cache_path)
+
+        # Step 1: fetch page, extract PDF href
+        try:
+            resp = await client.get(page_url)
+            resp.raise_for_status()
+        except Exception:
+            return None
+
+        pdf_url = _extract_pdf_href(resp.text, page_url)
+        if not pdf_url:
+            return None
+
+        # Step 2: download the PDF
+        return await _download_pdf(client, pdf_url, pdf_cache_path)
+
+
+def _extract_pdf_href(html: str, base_url: str) -> str | None:
+    soup = BeautifulSoup(html, "html.parser")
+    pdf_links = []
+
+    for tag in soup.find_all("a", href=True):
+        href = tag["href"]
+        if ".pdf" in href.lower():
+            # Make absolute URL if relative
+            if href.startswith("http"):
+                pdf_links.append(href)
+            else:
+                from urllib.parse import urljoin
+                pdf_links.append(urljoin(base_url, href))
+
+    if not pdf_links:
+        return None
+
+    # Prefer links containing AGM-related keywords
+    keywords = ["bien-ban", "bienban", "dhcd", "dhdcd", "hop-dong", "annual"]
+    for link in pdf_links:
+        if any(kw in link.lower() for kw in keywords):
+            return link
+
+    return pdf_links[0]  # fallback: first PDF link found
+
+
+async def _download_pdf(client: httpx.AsyncClient, url: str, path: Path) -> Path | None:
+    try:
+        async with client.stream("GET", url) as resp:
+            resp.raise_for_status()
+            with open(path, "wb") as f:
+                async for chunk in resp.aiter_bytes(chunk_size=8192):
+                    f.write(chunk)
+        return path
+    except Exception:
+        return None

@@ -9,4 +9,6 @@ def _load(filename):
     return mod
 
 _plan = _load(Path("plan-node.py"))
+_fetch = _load(Path("fetch-node.py"))
 plan_node = _plan.plan_node
+fetch_node = _fetch.fetch_node

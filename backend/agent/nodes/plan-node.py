@@ -1,3 +1,4 @@
+import httpx
 from langchain_google_genai import ChatGoogleGenerativeAI
 from backend.agent.state import AGMState
 from backend.config import settings
@@ -9,18 +10,30 @@ llm = ChatGoogleGenerativeAI(
 
 SEARCH_PROMPT = """
 You are a Vietnamese stock market research assistant.
-Find the official AGM meeting minutes (Biên bản họp ĐHĐCĐ) PDF for:
+Find the AGM meeting minutes PDF (Biên bản họp ĐHĐCĐ thường niên) for:
   Ticker: {ticker}
   Year: {year}
 
-Search using Vietnamese terms. The document is typically found on:
-- hsx.vn or hnx.vn (official stock exchange disclosure)
-- cafef.vn or vietstock.vn (financial aggregators)
-- The company's official investor relations page
+IMPORTANT — what we need:
+- The actual PDF document of meeting minutes, titled "Biên bản họp Đại hội đồng cổ đông" or "Nghị quyết ĐHĐCĐ"
+- A page that has a direct PDF download link for the minutes document
+
+DO NOT return:
+- vsd.vn URLs (these are record-date announcements, not meeting minutes)
+- Pages about meeting date registration ("ngày đăng ký cuối cùng")
+- Pages that only announce when the meeting will be held
+
+Search with terms like: "{ticker} biên bản họp ĐHĐCĐ {year} filetype:pdf" or
+"{ticker} nghị quyết đại hội cổ đông {year}"
+
+Best sources (in order of preference):
+1. hsx.vn or hnx.vn disclosure pages — official exchange filings
+2. Company investor relations page (e.g., fpt.com.vn/quan-he-co-dong)
+3. cafef.vn or vietstock.vn document pages that link directly to the PDF
 
 Return:
 1. Which exchange this ticker is listed on (HSX, HNX, or UPCOM)
-2. The most likely page URL where the PDF can be found
+2. The most likely page URL where the meeting minutes PDF can be downloaded
 3. Up to 2 fallback URLs if available
 """
 
@@ -36,12 +49,35 @@ async def plan_node(state: AGMState) -> dict:
         if uri:
             urls.append(uri)
 
+    resolved = [await _resolve_redirect(u) for u in urls]
+    filtered = [u for u in resolved if not _is_bad_url(u)]
+
     return {
-        "status": f"Found {len(urls)} candidate URLs for {state['ticker']} {state['year']}",
-        "page_url": urls[0] if urls else None,
-        "fallback_urls": urls[1:] if len(urls) > 1 else [],
+        "status": f"Found {len(filtered)} candidate URLs for {state['ticker']} {state['year']}",
+        "page_url": filtered[0] if filtered else None,
+        "fallback_urls": filtered[1:] if len(filtered) > 1 else [],
         "exchange": _extract_exchange(response.content),
     }
+
+# URL patterns that are announcements/record-dates, never contain meeting-minutes PDFs
+_BAD_URL_PATTERNS = [
+    "vsd.vn/vi/ad/",     # VSD record-date announcements
+    "vsd.vn/en/ad/",
+]
+
+def _is_bad_url(url: str) -> bool:
+    return any(pat in url for pat in _BAD_URL_PATTERNS)
+
+
+async def _resolve_redirect(url: str) -> str:
+    """Follow redirect URL and return the final destination URL."""
+    try:
+        async with httpx.AsyncClient(follow_redirects=True, timeout=10) as client:
+            resp = await client.head(url)
+            return str(resp.url)
+    except Exception:
+        return url  # fall back to original if resolution fails
+
 
 def _extract_exchange(content: str | list) -> str:
     # content can be a list of dicts (mixed text/tool blocks) or a plain string
