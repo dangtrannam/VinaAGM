@@ -1,18 +1,6 @@
 from langgraph.graph import StateGraph, END
 from backend.agent.state import AGMState
-from backend.agent.nodes import plan_node
-# Stub nodes — return state unchanged for now
-async def fetch_node(state: AGMState) -> dict:
-    return {"status": "Fetching PDF..."}
-
-async def ocr_node(state: AGMState) -> dict:
-    return {"status": "Running OCR..."}
-
-async def synthesize_node(state: AGMState) -> dict:
-    return {"status": "Synthesizing..."}
-
-async def structure_node(state: AGMState) -> dict:
-    return {"status": "Structuring output..."}
+from backend.agent.nodes import plan_node, fetch_node, ocr_node, synthesize_node, structure_node
 
 # Build graph
 def build_agm_graph():

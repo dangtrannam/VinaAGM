@@ -11,6 +11,10 @@ def _load(filename):
 _plan = _load(Path("plan-node.py"))
 _fetch = _load(Path("fetch-node.py"))
 _ocr = _load(Path("ocr-node.py"))
+_synthesize = _load(Path("synthesize-node.py"))
+_structure = _load(Path("structure-node.py"))
 plan_node = _plan.plan_node
 fetch_node = _fetch.fetch_node
 ocr_node = _ocr.ocr_node
+synthesize_node = _synthesize.synthesize_node
+structure_node = _structure.structure_node

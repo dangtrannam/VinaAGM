@@ -1,29 +1,38 @@
 import asyncio
-from backend.agent.graph import agm_graph
-from backend.agent.nodes import plan_node, fetch_node, ocr_node
+import json
+from pathlib import Path
+from backend.agent.nodes import synthesize_node, structure_node
+
+OCR_CACHE = Path("D:/Dev/VinaAGM/.cache/FPT_2025_ocr.md")
+RESULT_OUT = Path("D:/Dev/VinaAGM/.cache/phase5_result.json")
 
 async def main():
-    # plan_result = await plan_node({"ticker": "FPT", "year": 2025})
-    # print("plan_node →", plan_result)
-    #
-    # if not plan_result.get("page_url"):
-    #     print("No URL found — stopping")
-    #     return
-    #
-    # fetch_result = await fetch_node({
-    #     "ticker": "FPT", "year": 2025,
-    #     "page_url": plan_result["page_url"],
-    #     "fallback_urls": plan_result.get("fallback_urls", []),
-    # })
-    # print("fetch_node →", fetch_result)
+    if not OCR_CACHE.exists():
+        print(f"ERROR: OCR cache not found at {OCR_CACHE} — run Phase 4 first")
+        return
 
-    result = await ocr_node({"ticker": "FPT", "year": 2025, "pdf_path": "backend/agent/.cache/FPT_2025 - Copy_trimmed.pdf"})
-    # Write to file to avoid Windows cp1252 console encoding issues with Vietnamese text
-    import json
-    with open("backend/agent/.cache/ocr_result.json", "w", encoding="utf-8") as f:
-        json.dump({k: v for k, v in result.items() if k != "ocr_markdown"}, f, ensure_ascii=False, indent=2)
-    print("status:", result.get("status"))
-    print("ocr_markdown length:", len(result.get("ocr_markdown") or ""))
+    ocr_markdown = OCR_CACHE.read_text(encoding="utf-8")
+    print(f"OCR markdown loaded: {len(ocr_markdown)} chars")
+
+    state = {"ticker": "FPT", "year": 2025, "ocr_markdown": ocr_markdown}
+
+    # Phase 5a: Synthesize
+    synth = await synthesize_node(state)
+    print("synthesize_node →", synth.get("status"))
+
+    # Phase 5b: Structure
+    merged = {**state, **synth}
+    struct = await structure_node(merged)
+    print("structure_node →", struct.get("status"))
+
+    final = struct.get("final_json")
+    if final:
+        RESULT_OUT.write_text(json.dumps(final, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"qa_sessions: {len(final.get('qa_sessions', []))}")
+        print(f"overall_vibe: {final.get('overall_vibe')}")
+        print(f"Result saved → {RESULT_OUT}")
+    else:
+        print("ERROR: no final_json produced")
 
 if __name__ == "__main__":
     asyncio.run(main())
