@@ -1,9 +1,16 @@
+import json
+from pathlib import Path
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_community.cache import SQLiteCache
+from langchain.globals import set_llm_cache
 from backend.agent.state import AGMState
-from backend.agent.schemas import AGMOutput
+from backend.agent.schemas import AGMOutput, QASession
 from backend.config import settings
 
 MAX_OCR_CHARS = 50_000  # guard against context limits
+
+# LangChain prompt-level cache: same prompt → no API call (persists across runs)
+set_llm_cache(SQLiteCache(database_path=str(Path(settings.cache_dir) / ".langchain.db")))
 
 llm = ChatGoogleGenerativeAI(
     model="gemini-2.0-flash",
@@ -40,15 +47,29 @@ async def synthesize_node(state: AGMState) -> dict:
     if not ocr_markdown:
         return {"status": "ERROR: No OCR markdown", "qa_sessions": None}
 
+    ticker, year = state["ticker"], state["year"]
+
+    # File-level cache: skip API entirely if synthesis result already exists
+    cache_path = Path(settings.cache_dir) / f"{ticker}_{year}_synthesis.json"
+    if cache_path.exists():
+        cached = json.loads(cache_path.read_text(encoding="utf-8"))
+        return {
+            "status": f"Synthesis loaded from cache ({len(cached['qa_sessions'])} Q&A sessions)",
+            "qa_sessions": cached["qa_sessions"],
+            "final_json": cached,
+        }
+
     # Truncate to prevent context overflow
     text = ocr_markdown[:MAX_OCR_CHARS]
-
-    prompt = f"{SYSTEM_PROMPT}\n\n---\n\nTicker: {state['ticker']}\nYear: {state['year']}\n\n{text}"
+    prompt = f"{SYSTEM_PROMPT}\n\n---\n\nTicker: {ticker}\nYear: {year}\n\n{text}"
 
     result: AGMOutput = await structured_llm.ainvoke(prompt)
+
+    output = result.model_dump()
+    cache_path.write_text(json.dumps(output, ensure_ascii=False, indent=2), encoding="utf-8")
 
     return {
         "status": f"Synthesized {len(result.qa_sessions)} Q&A sessions",
         "qa_sessions": [s.model_dump() for s in result.qa_sessions],
-        "final_json": result.model_dump(),
+        "final_json": output,
     }

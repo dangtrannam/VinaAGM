@@ -1,7 +1,9 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from backend.database import init_db
 from backend.models.analysis import Analysis  # noqa: F401 — must import to register with SQLModel metadata
+from backend.routers.analyze import router as analyze_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -9,6 +11,14 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="VinaAGM", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],  # Vite default
+    allow_methods=["GET"],
+)
+
+app.include_router(analyze_router)
 
 @app.get("/health")
 async def health():
