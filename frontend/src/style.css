@@ -1,0 +1,137 @@
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #0f172a;
+  color: #e2e8f0;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+.app {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+/* Search form */
+.search-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-form input {
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 1rem;
+}
+
+.search-form input[type="text"] { flex: 1; }
+.search-form input[type="number"] { width: 90px; }
+
+.search-form button {
+  padding: 0.5rem 1.25rem;
+  border-radius: 6px;
+  border: none;
+  background: #3b82f6;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.search-form button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Streaming terminal */
+.terminal {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-family: monospace;
+  font-size: 0.9rem;
+}
+
+.terminal-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.terminal-icon { font-size: 1rem; }
+
+.node-label {
+  color: #94a3b8;
+  min-width: 110px;
+}
+
+.node-status { color: #cbd5e1; }
+
+.terminal-error { color: #f87171; margin-top: 0.25rem; }
+
+/* Results dashboard */
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vibe-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.vibe-header h2 { font-size: 1.25rem; }
+
+.vibe-badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: #334155;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.qa-card {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.question { color: #e2e8f0; line-height: 1.5; }
+.answer   { color: #cbd5e1; line-height: 1.5; }
+
+.qa-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.tone-badge {
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.takeaway { font-size: 0.875rem; color: #94a3b8; font-style: italic; }
