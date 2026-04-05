@@ -92,10 +92,67 @@ h1 {
 .vibe-header {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .vibe-header h2 { font-size: 1.25rem; }
+
+.vibe-actions { display: flex; gap: 0.5rem; margin-left: auto; }
+
+.save-btn, .history-btn {
+  padding: 0.3rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #94a3b8;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.save-btn:disabled { opacity: 0.6; cursor: default; color: #22c55e; }
+.history-btn:hover, .save-btn:not(:disabled):hover { border-color: #3b82f6; color: #e2e8f0; }
+
+/* Tone timeline panel */
+.timeline-panel {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.timeline-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+}
+
+.timeline-header h3 { font-size: 1rem; color: #f1f5f9; }
+
+.close-btn, .delete-btn {
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0.1rem 0.3rem;
+}
+.close-btn:hover, .delete-btn:hover { color: #f87171; }
+
+.timeline-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid #334155;
+}
+
+.timeline-year { color: #94a3b8; font-size: 0.9rem; min-width: 40px; }
+.timeline-vibe { color: #e2e8f0; flex: 1; }
+.timeline-loading { color: #64748b; font-size: 0.9rem; }
 
 .vibe-badge {
   padding: 0.25rem 0.75rem;
