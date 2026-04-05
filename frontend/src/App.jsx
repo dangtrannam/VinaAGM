@@ -1,19 +1,18 @@
-import { useAGMStream } from "./hooks/use-agm-stream"
-import { SearchForm } from "./components/search-form"
-import { StreamingTerminal } from "./components/streaming-terminal"
-import { ResultsDashboard } from "./components/results-dashboard"
+import { BrowserRouter, Routes, Route } from "react-router-dom"
+import { NavBar } from "./components/nav-bar"
+import { WatchlistPage } from "./pages/watchlist-page"
+import { AnalyzePage } from "./pages/analyze-page"
 
 export default function App() {
-  const { events, result, status, analyze } = useAGMStream()
-
   return (
-    <div className="app">
-      <h1>VinaAGM</h1>
-      <SearchForm onSubmit={analyze} disabled={status === "streaming"} />
-      {status !== "idle" && (
-        <StreamingTerminal events={events} status={status} />
-      )}
-      {result && <ResultsDashboard result={result} />}
-    </div>
+    <BrowserRouter>
+      <NavBar />
+      <main className="max-w-4xl mx-auto px-4 py-8">
+        <Routes>
+          <Route path="/" element={<WatchlistPage />} />
+          <Route path="/analyze" element={<AnalyzePage />} />
+        </Routes>
+      </main>
+    </BrowserRouter>
   )
 }

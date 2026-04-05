@@ -1,25 +1,21 @@
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { saveToWatchlist } from "../hooks/use-watchlist"
 import { ToneTimeline } from "./tone-timeline"
-
-const TONE_COLORS = {
-  Confident:  "#22c55e",
-  Optimistic: "#3b82f6",
-  Cautious:   "#f59e0b",
-  Neutral:    "#6b7280",
-  Defensive:  "#f97316",
-  Evasive:    "#ef4444",
-}
+import { getToneColor } from "../lib/tone-colors"
 
 export function ResultsDashboard({ result }) {
   const [saved, setSaved] = useState(false)
   const [showTimeline, setShowTimeline] = useState(false)
+  const navigate = useNavigate()
 
   if (!result) return null
 
   const handleSave = async () => {
     await saveToWatchlist(result)
     setSaved(true)
+    // Brief delay so user sees "✓ Saved" before redirect
+    setTimeout(() => navigate("/"), 800)
   }
 
   return (
@@ -48,7 +44,7 @@ export function ResultsDashboard({ result }) {
           <div className="qa-footer">
             <span
               className="tone-badge"
-              style={{ backgroundColor: TONE_COLORS[qa.management_tone] ?? "#6b7280" }}
+              style={{ backgroundColor: getToneColor(qa.management_tone).bg }}
             >
               {qa.management_tone}
             </span>

@@ -1,25 +1,52 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+@import "tailwindcss";
 
-body {
-  font-family: system-ui, sans-serif;
-  background: #0f172a;
-  color: #e2e8f0;
-  min-height: 100vh;
-  padding: 2rem 1rem;
+@theme {
+  /* Nikkei Light palette */
+  --color-background: #FAFAF8;
+  --color-foreground: #1A1A2E;
+  --color-primary: #1E40AF;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #F1F0EE;
+  --color-secondary-foreground: #1A1A2E;
+  --color-accent: #C2410C;
+  --color-accent-foreground: #FFFFFF;
+  --color-destructive: #DC2626;
+  --color-destructive-foreground: #FFFFFF;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #1A1A2E;
+  --color-muted: #F1F0EE;
+  --color-muted-foreground: #6B7280;
+  --color-border: #E2DDD9;
+  --color-input: #E2DDD9;
+  --color-ring: #1E40AF;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-serif: "DM Serif Display", serif;
 }
 
+@layer base {
+  /* Set default border color to Nikkei Light border (shadcn convention) */
+  *, *::before, *::after { border-color: var(--color-border); }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--color-background);
+    color: var(--color-foreground);
+    min-height: 100dvh;
+    padding: 0;
+  }
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1A1A2E;
+  }
+}
+
+/* max-width now handled by <main> in App.jsx */
 .app {
-  max-width: 800px;
-  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-}
-
-h1 {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: #f8fafc;
 }
 
 /* Search form */
@@ -31,9 +58,9 @@ h1 {
 .search-form input {
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
-  border: 1px solid #334155;
-  background: #1e293b;
-  color: #e2e8f0;
+  border: 1px solid #E2DDD9;
+  background: #FFFFFF;
+  color: #1A1A2E;
   font-size: 1rem;
 }
 
@@ -44,7 +71,7 @@ h1 {
   padding: 0.5rem 1.25rem;
   border-radius: 6px;
   border: none;
-  background: #3b82f6;
+  background: #1E40AF;
   color: #fff;
   font-size: 1rem;
   cursor: pointer;
@@ -96,26 +123,26 @@ h1 {
   flex-wrap: wrap;
 }
 
-.vibe-header h2 { font-size: 1.25rem; }
+.vibe-header h2 { font-size: 1.25rem; color: #1A1A2E; }
 
 .vibe-actions { display: flex; gap: 0.5rem; margin-left: auto; }
 
 .save-btn, .history-btn {
   padding: 0.3rem 0.75rem;
   border-radius: 6px;
-  border: 1px solid #334155;
-  background: #1e293b;
-  color: #94a3b8;
+  border: 1px solid #E2DDD9;
+  background: #FFFFFF;
+  color: #6B7280;
   font-size: 0.85rem;
   cursor: pointer;
 }
-.save-btn:disabled { opacity: 0.6; cursor: default; color: #22c55e; }
-.history-btn:hover, .save-btn:not(:disabled):hover { border-color: #3b82f6; color: #e2e8f0; }
+.save-btn:disabled { opacity: 0.6; cursor: default; color: #166534; }
+.history-btn:hover, .save-btn:not(:disabled):hover { border-color: #1E40AF; color: #1A1A2E; }
 
 /* Tone timeline panel */
 .timeline-panel {
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: #FFFFFF;
+  border: 1px solid #E2DDD9;
   border-radius: 8px;
   padding: 1rem 1.25rem;
   display: flex;
@@ -130,41 +157,41 @@ h1 {
   margin-bottom: 0.25rem;
 }
 
-.timeline-header h3 { font-size: 1rem; color: #f1f5f9; }
+.timeline-header h3 { font-size: 1rem; color: #1A1A2E; }
 
 .close-btn, .delete-btn {
   background: none;
   border: none;
-  color: #64748b;
+  color: #9CA3AF;
   cursor: pointer;
   font-size: 0.9rem;
   padding: 0.1rem 0.3rem;
 }
-.close-btn:hover, .delete-btn:hover { color: #f87171; }
+.close-btn:hover, .delete-btn:hover { color: #DC2626; }
 
 .timeline-row {
   display: flex;
   align-items: center;
   gap: 1rem;
   padding: 0.35rem 0;
-  border-top: 1px solid #334155;
+  border-top: 1px solid #E2DDD9;
 }
 
-.timeline-year { color: #94a3b8; font-size: 0.9rem; min-width: 40px; }
-.timeline-vibe { color: #e2e8f0; flex: 1; }
-.timeline-loading { color: #64748b; font-size: 0.9rem; }
+.timeline-year { color: #6B7280; font-size: 0.9rem; min-width: 40px; }
+.timeline-vibe { color: #1A1A2E; flex: 1; }
+.timeline-loading { color: #6B7280; font-size: 0.9rem; }
 
 .vibe-badge {
   padding: 0.25rem 0.75rem;
   border-radius: 999px;
-  background: #334155;
+  background: #F1F0EE;
   font-size: 0.85rem;
-  color: #94a3b8;
+  color: #6B7280;
 }
 
 .qa-card {
-  background: #1e293b;
-  border: 1px solid #334155;
+  background: #FFFFFF;
+  border: 1px solid #E2DDD9;
   border-radius: 8px;
   padding: 1rem 1.25rem;
   display: flex;
@@ -172,8 +199,8 @@ h1 {
   gap: 0.5rem;
 }
 
-.question { color: #e2e8f0; line-height: 1.5; }
-.answer   { color: #cbd5e1; line-height: 1.5; }
+.question { color: #1A1A2E; line-height: 1.5; }
+.answer   { color: #374151; line-height: 1.5; }
 
 .qa-footer {
   display: flex;
@@ -191,4 +218,4 @@ h1 {
   white-space: nowrap;
 }
 
-.takeaway { font-size: 0.875rem; color: #94a3b8; font-style: italic; }
+.takeaway { font-size: 0.875rem; color: #6B7280; font-style: italic; }

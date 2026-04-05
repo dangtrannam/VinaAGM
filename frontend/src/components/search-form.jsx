@@ -1,8 +1,16 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
+import { useSearchParams } from "react-router-dom"
 
 export function SearchForm({ onSubmit, disabled }) {
-  const [ticker, setTicker] = useState("")
+  const [searchParams] = useSearchParams()
+  const [ticker, setTicker] = useState(searchParams.get("ticker") ?? "")
   const [year, setYear] = useState(new Date().getFullYear())
+
+  // Sync if query param changes (e.g. navigating between tickers)
+  useEffect(() => {
+    const t = searchParams.get("ticker")
+    if (t) setTicker(t.toUpperCase())
+  }, [searchParams])
 
   const handleSubmit = (e) => {
     e.preventDefault()
