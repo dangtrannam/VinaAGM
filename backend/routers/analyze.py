@@ -5,7 +5,7 @@ from backend.agent.graph import agm_graph
 
 router = APIRouter()
 
-NODE_NAMES = {"plan", "fetch", "ocr", "synthesize", "structure"}
+NODE_NAMES = {"plan", "fetch", "validate", "ocr", "synthesize", "structure"}
 
 
 @router.get("/analyze/{ticker}/{year}")

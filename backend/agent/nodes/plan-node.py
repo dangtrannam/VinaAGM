@@ -39,6 +39,14 @@ Return:
 
 async def plan_node(state: AGMState) -> dict:
     prompt = SEARCH_PROMPT.format(ticker=state["ticker"], year=state["year"])
+
+    # On retry: exclude URLs that have already been tried and failed
+    failed = state.get("failed_urls")
+    if failed:
+        exclusion = "\n\nDO NOT return any of these URLs — they have already been tried and failed:\n"
+        exclusion += "\n".join(f"- {u}" for u in failed)
+        prompt += exclusion
+
     response = await llm.ainvoke(prompt)
 
     # Extract citation URLs from grounding metadata
@@ -52,12 +60,14 @@ async def plan_node(state: AGMState) -> dict:
     resolved = [await _resolve_redirect(u) for u in urls]
     filtered = [u for u in resolved if not _is_bad_url(u)]
 
-    return {
+    result  = {
         "status": f"Found {len(filtered)} candidate URLs for {state['ticker']} {state['year']}",
         "page_url": filtered[0] if filtered else None,
         "fallback_urls": filtered[1:] if len(filtered) > 1 else [],
         "exchange": _extract_exchange(response.content),
     }
+    print(result)
+    return result
 
 # URL patterns that are announcements/record-dates, never contain meeting-minutes PDFs
 _BAD_URL_PATTERNS = [

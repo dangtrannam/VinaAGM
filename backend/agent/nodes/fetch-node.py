@@ -9,25 +9,49 @@ HEADERS = {
 }
 
 async def fetch_node(state: AGMState) -> dict:
-    ticker = state["ticker"]
-    year = state["year"]
     page_url = state.get("page_url")
-    fallbacks = state.get("fallback_urls", [])
+    ticker, year = state["ticker"], state["year"]
 
     if not page_url:
         return {"status": "ERROR: No page URL from Plan Node", "pdf_path": None}
 
-    # Try each URL until we find a PDF
-    all_urls = [page_url] + fallbacks
-    for url in all_urls:
-        pdf_path = await _try_fetch_pdf(url, ticker, year)
-        if pdf_path:
-            return {
-                "status": f"PDF cached at {pdf_path}",
-                "pdf_path": str(pdf_path),
-            }
+    pdf_path = await _try_fetch_pdf(page_url, ticker, year)
 
-    return {"status": "ERROR: Could not find PDF in any candidate URL", "pdf_path": None}
+    if pdf_path:
+        return {
+            "status": f"PDF cached at {pdf_path}",
+            "pdf_path": str(pdf_path),
+            "page_url": page_url,  # confirm which URL produced the PDF
+            "error": None,
+        }
+
+    # Download failed — add this URL to failed and try next fallback
+    existing_failed = list(state.get("failed_urls") or [])
+    merged_failed = list(dict.fromkeys(existing_failed + [page_url]))
+    fallbacks = list(state.get("fallback_urls") or [])
+
+    if fallbacks:
+        return {
+            "status": f"No PDF at current URL — trying next candidate",
+            "pdf_path": None,
+            "page_url": fallbacks[0],
+            "fallback_urls": fallbacks[1:],
+            "failed_urls": merged_failed,
+        }
+
+    # All candidates exhausted — escalate to plan-level retry
+    new_retry_count = (state.get("retry_count") or 0) + 1
+
+    result = {
+        "status": f"Retry {new_retry_count}: could not find PDF at any candidate URL",
+        "pdf_path": None,
+        "page_url": None,
+        "failed_urls": merged_failed,
+        "retry_count": new_retry_count,
+        "error": f"Could not find PDF after {new_retry_count} attempt(s)",
+    }
+    print(result)
+    return result
 
 
 async def _try_fetch_pdf(page_url: str, ticker: str, year: int) -> Path | None:
