@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
-import { WatchlistTable } from "../components/watchlist-table"
-import { Button } from "@/components/ui/button"
+import { WatchlistTable } from "./components/watchlist-table"
+import { Button } from "@/shared/ui/button"
 
 export function WatchlistPage() {
   return (

@@ -1,11 +1,11 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { fetchToneHistory, deleteFromWatchlist } from "../hooks/use-watchlist"
-import { getToneColor } from "../lib/tone-colors"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
-import { TableCell, TableRow } from "@/components/ui/table"
+import { getToneColor } from "@/shared/lib/tone-colors"
+import { Badge } from "@/shared/ui/badge"
+import { Button } from "@/shared/ui/button"
+import { Skeleton } from "@/shared/ui/skeleton"
+import { TableCell, TableRow } from "@/shared/ui/table"
 
 // Note: Collapsible skipped — DOM nesting (div inside tbody) is invalid HTML.
 // Using manual open state instead, as per plan risk mitigation.

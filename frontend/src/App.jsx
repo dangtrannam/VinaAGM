@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom"
-import { NavBar } from "./components/nav-bar"
-import { WatchlistPage } from "./pages/watchlist-page"
-import { AnalyzePage } from "./pages/analyze-page"
+import { NavBar } from "./shared/components/nav-bar"
+import { WatchlistPage } from "./features/watchlist"
+import { AnalyzePage } from "./features/analyze"
 
 export default function App() {
   return (

@@ -1,7 +1,7 @@
-import { useAGMStream } from "../hooks/use-agm-stream"
-import { SearchForm } from "../components/search-form"
-import { StreamingTerminal } from "../components/streaming-terminal"
-import { ResultsDashboard } from "../components/results-dashboard"
+import { useAGMStream } from "./hooks/use-agm-stream"
+import { SearchForm } from "./components/search-form"
+import { StreamingTerminal } from "./components/streaming-terminal"
+import { ResultsDashboard } from "./components/results-dashboard"
 
 export function AnalyzePage() {
   const { events, result, status, startTs, analyze } = useAGMStream()
