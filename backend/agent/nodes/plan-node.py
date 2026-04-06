@@ -2,6 +2,9 @@ import httpx
 from langchain_google_genai import ChatGoogleGenerativeAI
 from backend.agent.state import AGMState
 from backend.config import settings
+from backend.logger import get_logger
+
+log = get_logger("plan")
 
 llm = ChatGoogleGenerativeAI(
     model="gemini-2.0-flash",
@@ -10,43 +13,66 @@ llm = ChatGoogleGenerativeAI(
 
 SEARCH_PROMPT = """
 You are a Vietnamese stock market research assistant.
-Find the AGM meeting minutes PDF (Biên bản họp ĐHĐCĐ thường niên) for:
+Find the AGM meeting MINUTES PDF (Biên bản họp ĐHĐCĐ thường niên) for:
   Ticker: {ticker}
   Year: {year}
 
-IMPORTANT — what we need:
-- The actual PDF document of meeting minutes, titled "Biên bản họp Đại hội đồng cổ đông" or "Nghị quyết ĐHĐCĐ"
-- A page that has a direct PDF download link for the minutes document
+━━━ DOCUMENT TYPE — CRITICAL DISTINCTION ━━━
 
-DO NOT return:
-- vsd.vn URLs (these are record-date announcements, not meeting minutes)
-- Pages about meeting date registration ("ngày đăng ký cuối cùng")
-- Pages that only announce when the meeting will be held
+✅ WANT — meeting MINUTES (biên bản), which contain actual Q&A transcripts:
+  • "Biên bản họp Đại hội đồng cổ đông thường niên {year}"
+  • "Biên bản họp ĐHĐCĐ {year}"
+  • "{ticker} AGM {year} minutes"
+  • "{ticker} bien ban hop DHCD {year}"
 
-Search with terms like: "{ticker} biên bản họp ĐHĐCĐ {year} filetype:pdf" or
-"{ticker} nghị quyết đại hội cổ đông {year}"
+❌ DO NOT WANT — meeting AGENDA / NOTICE (tài liệu), which list scheduled items only:
+  • "Tài liệu Đại hội đồng cổ đông thường niên {year}"  ← WRONG TYPE
+  • "Tài liệu họp ĐHĐCĐ {year}"                         ← WRONG TYPE
+  • "Chương trình họp ĐHĐCĐ {year}"                     ← WRONG TYPE
 
-Best sources (in order of preference):
-1. hsx.vn or hnx.vn disclosure pages — official exchange filings
+━━━ SEARCH QUERIES TO USE ━━━
+
+Try these queries in order:
+1. "{ticker} biên bản họp ĐHĐCĐ {year} filetype:pdf"
+2. "{ticker} bien ban hop DHCD {year}"
+3. "{ticker} AGM {year} minutes"
+4. "{ticker} nghị quyết ĐHĐCĐ {year} filetype:pdf"
+
+━━━ SOURCES (preference order) ━━━
+
+1. hsx.vn or hnx.vn official disclosure pages
 2. Company investor relations page (e.g., fpt.com.vn/quan-he-co-dong)
 3. cafef.vn or vietstock.vn document pages that link directly to the PDF
 
-Return:
+━━━ NEVER RETURN ━━━
+
+- vsd.vn/vi/ad/ or vsd.vn/en/ad/ URLs (record-date announcements)
+- Pages about "ngày đăng ký cuối cùng" (registration deadline notices)
+- Any URL whose page title contains "Tài liệu đại hội" or "Chương trình họp"
+
+━━━ RETURN ━━━
+
 1. Which exchange this ticker is listed on (HSX, HNX, or UPCOM)
-2. The most likely page URL where the meeting minutes PDF can be downloaded
+2. The most likely page URL where the meeting MINUTES PDF can be downloaded
 3. Up to 2 fallback URLs if available
 """
 
 async def plan_node(state: AGMState) -> dict:
-    prompt = SEARCH_PROMPT.format(ticker=state["ticker"], year=state["year"])
+    ticker, year = state["ticker"], state["year"]
+    retry_count = state.get("retry_count") or 0
+    log.info("▶ plan | ticker=%s year=%s retry=%d", ticker, year, retry_count)
+
+    prompt = SEARCH_PROMPT.format(ticker=ticker, year=year)
 
     # On retry: exclude URLs that have already been tried and failed
     failed = state.get("failed_urls")
     if failed:
+        log.debug("plan | excluding %d failed URLs: %s", len(failed), failed)
         exclusion = "\n\nDO NOT return any of these URLs — they have already been tried and failed:\n"
         exclusion += "\n".join(f"- {u}" for u in failed)
         prompt += exclusion
 
+    log.debug("plan | invoking Gemini search")
     response = await llm.ainvoke(prompt)
 
     # Extract citation URLs from grounding metadata
@@ -57,17 +83,22 @@ async def plan_node(state: AGMState) -> dict:
         if uri:
             urls.append(uri)
 
+    log.debug("plan | raw grounding URLs (%d): %s", len(urls), urls)
+
     resolved = [await _resolve_redirect(u) for u in urls]
     filtered = [u for u in resolved if not _is_bad_url(u)]
+    exchange = _extract_exchange(response.content)
 
-    result  = {
-        "status": f"Found {len(filtered)} candidate URLs for {state['ticker']} {state['year']}",
+    log.info("plan | found %d candidate URLs, exchange=%s", len(filtered), exchange)
+    for i, url in enumerate(filtered):
+        log.debug("plan | candidate[%d]: %s", i, url)
+
+    return {
+        "status": f"Found {len(filtered)} candidate URLs for {ticker} {year}",
         "page_url": filtered[0] if filtered else None,
         "fallback_urls": filtered[1:] if len(filtered) > 1 else [],
-        "exchange": _extract_exchange(response.content),
+        "exchange": exchange,
     }
-    print(result)
-    return result
 
 # URL patterns that are announcements/record-dates, never contain meeting-minutes PDFs
 _BAD_URL_PATTERNS = [

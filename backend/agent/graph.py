@@ -2,7 +2,7 @@ from langgraph.graph import StateGraph, END
 from backend.agent.state import AGMState
 from backend.agent.nodes import (
     plan_node, fetch_node, validate_node,
-    ocr_node, synthesize_node, structure_node,
+    ocr_node, validate_ocr_node, synthesize_node, structure_node,
 )
 
 MAX_RETRIES = 2  # 3 total plan-searches: 1 original + 2 retries
@@ -48,6 +48,7 @@ def build_agm_graph():
     builder.add_node("fetch", fetch_node)
     builder.add_node("validate", validate_node)
     builder.add_node("ocr", ocr_node)
+    builder.add_node("validate_ocr", validate_ocr_node)
     builder.add_node("synthesize", synthesize_node)
     builder.add_node("structure", structure_node)
 
@@ -67,13 +68,23 @@ def build_agm_graph():
         "validate",
         _route_after_validate,
         {
-            "proceed":       "ocr",    # Q&A found → run OCR
+            "proceed":       "ocr",    # Q&A found (or scanned PDF) → run OCR
             "next_fallback": "fetch",  # wrong doc → try next candidate
             "retry":         "plan",   # all candidates wrong → fresh search
             "error":         END,
         },
     )
-    builder.add_edge("ocr", "synthesize")
+    builder.add_edge("ocr", "validate_ocr")
+    builder.add_conditional_edges(
+        "validate_ocr",
+        _route_after_validate,          # same routing logic as validate
+        {
+            "proceed":       "synthesize",  # Q&A confirmed in OCR text → synthesize
+            "next_fallback": "fetch",       # no Q&A in OCR → try next candidate
+            "retry":         "plan",        # all candidates exhausted → fresh search
+            "error":         END,
+        },
+    )
     builder.add_edge("synthesize", "structure")
     builder.add_edge("structure", END)
 

@@ -1,11 +1,12 @@
-const NODE_ORDER = ["plan", "fetch", "validate", "ocr", "synthesize", "structure"]
+const NODE_ORDER = ["plan", "fetch", "validate", "ocr", "validate_ocr", "synthesize", "structure"]
 const NODE_LABELS = {
-  plan:       "Search",
-  fetch:      "Download PDF",
-  validate:   "Validate",
-  ocr:        "OCR",
-  synthesize: "Analyze",
-  structure:  "Finalize",
+  plan:         "Search",
+  fetch:        "Download PDF",
+  validate:     "Validate PDF",
+  ocr:          "OCR",
+  validate_ocr: "Verify Q&A",
+  synthesize:   "Analyze",
+  structure:    "Finalize",
 }
 
 function Spinner() {
