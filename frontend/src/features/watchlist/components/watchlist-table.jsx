@@ -2,8 +2,8 @@ import { useState, useEffect } from "react"
 import { Link } from "react-router-dom"
 import { fetchAllWatchlist } from "../hooks/use-watchlist"
 import { TickerHistoryRow } from "./ticker-history-row"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Skeleton } from "@/shared/ui/skeleton"
+import { Table, TableBody, TableHead, TableHeader, TableRow } from "@/shared/ui/table"
 
 export function WatchlistTable() {
   const [entries, setEntries] = useState([])

@@ -1,8 +1,8 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { saveToWatchlist } from "../hooks/use-watchlist"
+import { saveToWatchlist } from "@/features/watchlist/hooks/use-watchlist"
 import { ToneTimeline } from "./tone-timeline"
-import { getToneColor } from "../lib/tone-colors"
+import { getToneColor } from "@/shared/lib/tone-colors"
 
 export function ResultsDashboard({ result }) {
   const [saved, setSaved] = useState(false)

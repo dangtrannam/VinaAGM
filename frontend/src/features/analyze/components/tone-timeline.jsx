@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react"
-import { fetchToneHistory, deleteFromWatchlist } from "../hooks/use-watchlist"
+import { fetchToneHistory, deleteFromWatchlist } from "@/features/watchlist/hooks/use-watchlist"
 
 export function ToneTimeline({ ticker, onClose }) {
   const [history, setHistory] = useState([])
